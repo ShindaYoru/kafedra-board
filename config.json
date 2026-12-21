@@ -1,0 +1,16 @@
+{
+  "api": {
+    "url": "",
+    "token_env": "BOARD_API_TOKEN",
+    "timeout": 15
+  },
+  "settings": {
+    "title": "Кафедра",
+    "theme": "light",
+    "slide_seconds": 15,
+    "rooms": [
+      "Б-209-1",
+      "Б-209-2"
+    ]
+  }
+}

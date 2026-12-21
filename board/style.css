@@ -1,0 +1,467 @@
+:root {
+  --bg: #0d1520;
+  --card: #16212f;
+  --card2: #1c2a3b;
+  --text: #e8eef5;
+  --dim: #7f92a8;
+  --accent: #4cc2ff;
+  --now: #2fd27f;
+  --warn: #ffb020;
+  --moved: #ff7a59;
+  --now-bg: #17382f;
+  --now-meta: #a8e8c9;
+  --track: #1a2636;
+  --dot: #2a3a4e;
+  --lp-track: #0e2a22;
+  --on-accent: #04202e;
+}
+
+:root[data-theme="light"] {
+  --bg: #eef2f7;
+  --card: #ffffff;
+  --card2: #f1f5f9;
+  --text: #1a2433;
+  --dim: #5d6f85;
+  --accent: #0b7fc2;
+  --now: #1a9e5c;
+  --warn: #f0a000;
+  --moved: #e8603c;
+  --now-bg: #d9f4e6;
+  --now-meta: #14704a;
+  --track: #d5dde8;
+  --dot: #c3cedb;
+  --lp-track: #b9e6cf;
+  --on-accent: #ffffff;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0
+}
+
+html {
+  font-size: calc(100vh/48)
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Segoe UI", Roboto, Arial, sans-serif;
+  height: 100vh;
+  width: 100vw;
+  overflow: hidden;
+  cursor: none;
+  display: flex;
+  flex-direction: column;
+  padding: 1.6rem 2.4rem 0
+}
+
+header {
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+  margin-bottom: 1.2rem
+}
+
+h1 {
+  font-size: 2.6rem;
+  font-weight: 600;
+  flex: 1
+}
+
+#dots {
+  display: flex;
+  gap: .5rem
+}
+
+#dots i {
+  width: .8rem;
+  height: .8rem;
+  border-radius: 50%;
+  background: var(--dot)
+}
+
+#dots i.on {
+  background: var(--accent)
+}
+
+#clock {
+  text-align: right;
+  line-height: 1.1
+}
+
+#time {
+  font-size: 3rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  display: block
+}
+
+#date {
+  font-size: 1.1rem;
+  color: var(--dim)
+}
+
+#date::first-letter {
+  text-transform: uppercase
+}
+
+main {
+  flex: 1;
+  min-height: 0;
+  position: relative
+}
+
+.page {
+  position: absolute;
+  inset: 0;
+  animation: fade .5s ease
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+    transform: translateY(.6rem)
+  }
+
+  to {
+    opacity: 1;
+    transform: none
+  }
+}
+
+footer {
+  height: 2.2rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem
+}
+
+#progress {
+  flex: 1;
+  height: .3rem;
+  background: var(--track);
+  border-radius: .2rem;
+  overflow: hidden
+}
+
+#progress i {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: var(--accent)
+}
+
+#stale {
+  color: var(--warn);
+  font-size: 1rem
+}
+
+/* --- слайд 1: аудитории --- */
+.cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.6rem;
+  height: 100%
+}
+
+.col {
+  background: var(--card);
+  border-radius: 1rem;
+  padding: 1.2rem 1.4rem;
+  display: flex;
+  flex-direction: column;
+  gap: .7rem;
+  min-height: 0
+}
+
+.col h2 {
+  font-size: 2rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline
+}
+
+.col h2 small {
+  font-size: 1.1rem;
+  font-weight: 400;
+  color: var(--dim)
+}
+
+.col h2 small.busy {
+  color: var(--now)
+}
+
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: .6rem;
+  overflow: hidden
+}
+
+.row {
+  display: flex;
+  gap: 1.1rem;
+  padding: .7rem 1rem;
+  border-radius: .7rem;
+  background: var(--card2);
+  border-left: .35rem solid transparent
+}
+
+.row .time {
+  font-size: 1.7rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  width: 5.2rem;
+  line-height: 1.1
+}
+
+.row .time small {
+  display: block;
+  font-size: 1.05rem;
+  font-weight: 400;
+  color: var(--dim)
+}
+
+.row .body {
+  flex: 1;
+  min-width: 0
+}
+
+.row .subj {
+  font-size: 1.4rem;
+  font-weight: 600;
+  line-height: 1.2
+}
+
+.row .meta {
+  font-size: 1.05rem;
+  color: var(--dim);
+  margin-top: .2rem
+}
+
+.row.past {
+  opacity: .38
+}
+
+.row.next {
+  border-left-color: var(--accent)
+}
+
+.row.now {
+  border-left-color: var(--now);
+  background: var(--now-bg);
+  animation: pulse 2.4s ease-in-out infinite
+}
+
+.row.now .meta {
+  color: var(--now-meta)
+}
+
+@keyframes pulse {
+  50% {
+    box-shadow: 0 0 1.2rem #2fd27f55
+  }
+}
+
+.lp {
+  height: .35rem;
+  background: var(--lp-track);
+  border-radius: .2rem;
+  margin-top: .5rem;
+  overflow: hidden
+}
+
+.lp i {
+  display: block;
+  height: 100%;
+  background: var(--now)
+}
+
+.empty {
+  color: var(--dim);
+  font-size: 1.4rem;
+  padding: 2rem 0;
+  text-align: center
+}
+
+.b {
+  font-size: .85rem;
+  font-weight: 600;
+  padding: .1rem .5rem;
+  border-radius: .4rem;
+  margin-left: .5rem;
+  vertical-align: .1rem;
+  text-transform: uppercase
+}
+
+.b.retake {
+  background: var(--warn);
+  color: #2a1d00
+}
+
+.b.moved {
+  background: var(--moved);
+  color: #2b0d05
+}
+
+.tag {
+  font-size: .9rem;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 700;
+  padding: .1rem .5rem;
+  border-radius: .4rem;
+  margin-left: .5rem
+}
+
+.tag.now {
+  background: var(--now)
+}
+
+/* --- слайды 2, 3: сетки --- */
+.grid {
+  display: grid;
+  gap: .9rem 1.4rem;
+  height: 100%;
+  align-content: start
+}
+
+.grid.t {
+  grid-template-columns: 1fr 1fr
+}
+
+.grid.g {
+  grid-template-columns: repeat(4, 1fr)
+}
+
+.card {
+  background: var(--card);
+  border-radius: .9rem;
+  padding: .9rem 1.2rem;
+  border-left: .35rem solid var(--dot)
+}
+
+.card.now {
+  border-left-color: var(--now);
+  background: var(--now-bg)
+}
+
+.card.soon {
+  border-left-color: var(--accent)
+}
+
+.card .name {
+  font-size: 1.5rem;
+  font-weight: 600
+}
+
+.card .when {
+  font-size: 1.2rem;
+  margin-top: .2rem;
+  font-variant-numeric: tabular-nums
+}
+
+.card .what {
+  font-size: 1rem;
+  color: var(--dim);
+  margin-top: .15rem
+}
+
+.card.none {
+  opacity: .45
+}
+
+/* --- слайд 4: автобус --- */
+.bus {
+  height: 100%;
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  grid-template-rows: minmax(0, 1fr);
+  gap: 1.6rem
+}
+
+.bus .big {
+  background: var(--card);
+  border-radius: 1rem;
+  padding: 2rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center
+}
+
+.bus .big .to {
+  font-size: 3.4rem;
+  font-weight: 600
+}
+
+.bus .big .mins {
+  font-size: 14rem;
+  font-weight: 700;
+  line-height: 1;
+  margin: .5rem 0;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums
+}
+
+.bus .big .mins small {
+  font-size: 3.6rem;
+  font-weight: 400;
+  color: var(--dim);
+  margin: 0 1.2rem 0 .6rem
+}
+
+.bus .big .mins small:last-child {
+  margin-right: 0
+}
+
+.bus .big .at {
+  font-size: 3.2rem;
+  color: var(--dim)
+}
+
+.bus .list {
+  background: var(--card);
+  border-radius: 1rem;
+  padding: 1.6rem 2rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 1.1rem;
+  overflow: hidden;
+  min-height: 0
+}
+
+.bus .list h3 {
+  font-size: 1.4rem;
+  color: var(--dim);
+  font-weight: 400
+}
+
+.bus .list .it {
+  display: grid;
+  grid-template-columns: 9.5rem 7rem 1fr;
+  align-items: baseline;
+  font-variant-numeric: tabular-nums
+}
+
+.bus .list .it b {
+  font-size: 2.6rem;
+  font-weight: 600
+}
+
+.bus .list .it em {
+  font-size: 2.2rem;
+  font-style: normal;
+  font-weight: 600;
+  color: var(--accent)
+}
+
+.bus .list .it span {
+  font-size: 1.5rem;
+  color: var(--dim);
+  text-align: right
+}
