@@ -4,10 +4,11 @@ const $ = s => document.querySelector(s);
 const pad = n => String(n).padStart(2, '0');
 const hm = d => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const KIND = {lecture:'лекция', seminar:'семинар', lab:'лаб. работа', retake:'пересдача', exam:'экзамен', consult:'консультация'};
+const KIND = {lecture:'лекция', practice:'практика', seminar:'семинар', lab:'лаб. работа', retake:'пересдача', exam:'экзамен', consult:'консультация'};
 const DAY = 864e5;
 const dayStart = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());
 const sameDay = (a, b) => dayStart(a).getTime() === dayStart(b).getTime();
+const join = (...a) => a.filter(Boolean).map(esc).join(' · ');
 const chunk = (a, n) => { const r = []; for (let i = 0; i < a.length; i += n) r.push(a.slice(i, i + n)); return r.length ? r : [[]]; };
 
 let DATA = null, EV = [], si = 0, pi = 0, rotTimer = null, lastPages = 1;
@@ -40,7 +41,7 @@ function roomCol(room, now) {
       <div class="time">${hm(e.s)}<small>${hm(e.e)}</small></div>
       <div class="body">
         <div class="subj">${esc(e.subject)}${badge(e)}</div>
-        <div class="meta">${esc(e.group)} · ${esc(e.teacher)}${e.kind && !badge(e) ? ' · ' + (KIND[e.kind] || '') : ''}</div>
+        <div class="meta">${join(e.group, e.teacher, !badge(e) && KIND[e.kind])}</div>
         ${st === 'now' ? `<div class="lp"><i style="width:${prog}%"></i></div>` : ''}
       </div></div>`;
   }).join('');
@@ -75,8 +76,9 @@ function slideTeachers(now) {
     const cls = e.s <= now ? 'now' : (sameDay(e.s, now) ? 'soon' : '');
     return `<div class="card ${cls}"><div class="name">${esc(name)}</div>
       <div class="when">${whenHtml(e, now)}${badge(e)}</div>
-      <div class="what">${esc(e.room)} · ${esc(e.group)} · ${esc(e.subject)}</div></div>`;
+      <div class="what">${join(e.room, e.group, e.subject)}</div></div>`;
   });
+  if (!cards.length) return [];
   return chunk(cards, 12).map(p => `<div class="grid t">${p.join('')}</div>`);
 }
 
@@ -87,8 +89,9 @@ function slideGroups(now) {
     const cls = e.s <= now ? 'now' : (sameDay(e.s, now) ? 'soon' : '');
     return `<div class="card ${cls}"><div class="name">${esc(g)}</div>
       <div class="when">${whenHtml(e, now)}${badge(e)}</div>
-      <div class="what">${esc(e.room)} · ${esc(e.subject)}</div><div class="what">${esc(e.teacher)}</div></div>`;
+      <div class="what">${join(e.room, e.subject)}</div><div class="what">${esc(e.teacher)}</div></div>`;
   });
+  if (!cards.length) return [];
   return chunk(cards, 12).map(p => `<div class="grid g">${p.join('')}</div>`);
 }
 
@@ -117,7 +120,7 @@ function slideBus(now) {
   const rest = dep.slice(1).map(x =>
     `<div class="it"><b>${hm(x.d)}</b><em>${esc(x.bus)}</em><span>через ${fmtMin(Math.ceil((x.d - now) / 60000))}</span></div>`).join('');
   return [`<div class="bus">
-    <div class="big"><div class="to">Автобус ${esc(first.bus)}</div><div class="mins">${val}</div><div class="at">отправление в ${hm(first.d)}</div></div>
+    <div class="big${mins <= 10 ? ' soon' : ''}"><div class="to">Автобус ${esc(first.bus)}</div><div class="mins">${val}</div><div class="at">отправление в ${hm(first.d)}</div></div>
     <div class="list"><h3>Далее</h3>${rest}</div></div>`];
 }
 
@@ -129,18 +132,18 @@ const SLIDES = [
 ];
 
 /* отрисовка и ротация */
+function pagesFor(i, now) {
+  try { return SLIDES[i].pages(now); }
+  catch (err) { console.error(err); return [`<div class="empty">Ошибка слайда: ${esc(err.message)}</div>`]; }
+}
 function render(animate) {
   if (!DATA) return;
   const now = new Date(), slide = SLIDES[si];
-  let pages;
-  try { pages = slide.pages(now); }
-  catch (err) { console.error(err); pages = [`<div class="empty">Ошибка слайда: ${esc(err.message)}</div>`]; }
+  const pages = pagesFor(si, now);
   lastPages = pages.length;
   if (pi >= pages.length) pi = 0;
   $('#title').textContent = slide.title() + (pages.length > 1 ? `  ·  ${pi + 1}/${pages.length}` : '');
-  const stage = $('#stage');
-  const html = `<div class="page" ${animate ? '' : 'style="animation:none"'}>${pages[pi]}</div>`;
-  stage.innerHTML = html;
+  $('#stage').innerHTML = `<div class="page" ${animate ? '' : 'style="animation:none"'}>${pages[pi] || ''}</div>`;
   fitBusList();
   $('#dots').innerHTML = SLIDES.map((_, i) => `<i class="${i === si ? 'on' : ''}"></i>`).join('');
 }
@@ -165,12 +168,12 @@ function schedule() {
 }
 function go(delta) {
   clearTimeout(rotTimer);
-  const now = new Date();
+  const now = new Date(), n = SLIDES.length;
   pi += delta;
-  if (pi >= lastPages) { si = (si + 1) % SLIDES.length; pi = 0; }
-  else if (pi < 0) {
-    si = (si - 1 + SLIDES.length) % SLIDES.length;
-    try { pi = SLIDES[si].pages(now).length - 1; } catch (err) { pi = 0; }
+  let pages = pagesFor(si, now);
+  for (let g = 0; g < 2 * n && (!pages.length || pi < 0 || pi >= pages.length); g++) {
+    if (pi < 0) { si = (si - 1 + n) % n; pages = pagesFor(si, now); pi = pages.length - 1; }
+    else { si = (si + 1) % n; pages = pagesFor(si, now); pi = 0; }
   }
   render(true);
   schedule();

@@ -463,5 +463,27 @@ footer {
 .bus .list .it span {
   font-size: 1.5rem;
   color: var(--dim);
-  text-align: right
+  text-align: right;
+  white-space: nowrap
+}
+
+/* панели с боковой обводкой */
+.col,
+.bus .big,
+.bus .list {
+  border-left: .35rem solid var(--dot)
+}
+
+.bus .big .mins {
+  color: var(--text)
+}
+
+.bus .big.soon {
+  border-left-color: var(--accent);
+  background: var(--card);
+  background: color-mix(in srgb, var(--accent) 14%, var(--card))
+}
+
+.bus .big.soon .mins {
+  color: var(--accent)
 }
