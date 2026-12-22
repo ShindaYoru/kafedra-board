@@ -1,13 +1,12 @@
 #!/usr/bin/env python3
 """Расписание -> board/data.json (cron: */5 * * * *)."""
-import argparse
 import datetime as dt
 import hashlib
 import json
+import mock
 import os
 import sys
 import tempfile
-import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
@@ -19,20 +18,8 @@ def log(msg):
     print(f"{dt.datetime.now(TZ):%Y-%m-%d %H:%M:%S} {msg}", flush=True)
 
 
-def fetch_raw(cfg, source):
-    if source == "mock":
-        import mock
-        return mock.make_raw()
-    req = urllib.request.Request(cfg["api"]["url"])
-    token = os.environ.get(cfg["api"].get("token_env", ""), "")
-    if token:
-        req.add_header("Authorization", f"Bearer {token}")
-    with urllib.request.urlopen(req, timeout=cfg["api"].get("timeout", 15)) as r:
-        return json.load(r)
-
-
 def normalize(raw):
-    """Формат API -> список занятий."""
+    """Сырые данные -> список занятий."""
     out = []
     for r in raw["events"]:
         if r.get("status") == "cancelled":
@@ -49,16 +36,12 @@ def normalize(raw):
 
 
 def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--source", choices=["mock", "api"])
-    args = ap.parse_args()
     cfg = json.loads((ROOT / "config.json").read_text(encoding="utf-8"))
-    source = args.source or ("api" if cfg["api"]["url"] else "mock")
 
     try:
-        events = normalize(fetch_raw(cfg, source))
+        events = normalize(mock.make_raw())
     except Exception as exc:
-        log(f"ERROR ({source}): {exc!r}")
+        log(f"ERROR: {exc!r}")
         return 1
 
     content = {"settings": cfg["settings"], "events": events}
@@ -79,7 +62,7 @@ def main():
     os.replace(tmp, OUT)  # атомарная запись
     os.chmod(OUT, 0o644)
 
-    log(f"{source}: {len(events)} событий, " + ("ИЗМЕНЕНО " + str(old_version) + " -> " + version if version != old_version else "без изменений " + version))
+    log(f"{len(events)} событий, " + ("ИЗМЕНЕНО " + str(old_version) + " -> " + version if version != old_version else "без изменений " + version))
     return 0
 
 

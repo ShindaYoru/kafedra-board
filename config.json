@@ -7,10 +7,6 @@
   "settings": {
     "title": "Кафедра",
     "theme": "light",
-    "slide_seconds": 15,
-    "rooms": [
-      "Б-209-1",
-      "Б-209-2"
-    ]
+    "slide_seconds": 10
   }
 }

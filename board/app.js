@@ -6,6 +6,7 @@ const hm = d => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const KIND = {lecture:'лекция', practice:'практика', seminar:'семинар', lab:'лаб. работа', retake:'пересдача', exam:'экзамен', consult:'консультация'};
 const DAY = 864e5;
+const ROOMS = ['Б-209-1', 'Б-209-2'];
 const dayStart = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());
 const sameDay = (a, b) => dayStart(a).getTime() === dayStart(b).getTime();
 const join = (...a) => a.filter(Boolean).map(esc).join(' · ');
@@ -49,8 +50,7 @@ function roomCol(room, now) {
     <div class="rows">${rows || '<div class="empty">Сегодня занятий нет</div>'}</div></section>`;
 }
 function slideRooms(now) {
-  const rooms = DATA.settings.rooms || [];
-  return [`<div class="cols">${rooms.map(r => roomCol(r, now)).join('')}</div>`];
+  return [`<div class="cols">${ROOMS.map(r => roomCol(r, now)).join('')}</div>`];
 }
 
 /* слайд 2: преподаватели */
